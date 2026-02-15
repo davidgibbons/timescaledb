@@ -1,0 +1,57 @@
+name: Build and Push TimescaleDB PGO Image
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - Dockerfile
+      - .github/workflows/build-and-push.yml
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE_NAME: ghcr.io/davidgibbons/timescaledb
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pg_major: "18"
+            pg_minor: "18.1"
+            crunchy_postgres_version: "ubi9-18.1-2550"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          build-args: |
+            CRUNCHY_POSTGRES_VERSION=${{ matrix.crunchy_postgres_version }}
+            PG_MAJOR=${{ matrix.pg_major }}
+          tags: |
+            ${{ env.IMAGE_NAME }}:pg${{ matrix.pg_major }}
+            ${{ env.IMAGE_NAME }}:pg${{ matrix.pg_minor }}
+            ${{ env.IMAGE_NAME }}:pg${{ matrix.pg_minor }}-pgo6
