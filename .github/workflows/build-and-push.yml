@@ -16,6 +16,7 @@ permissions:
 
 env:
   IMAGE_NAME: ghcr.io/davidgibbons/timescaledb
+  TIMESCALEDB_VERSION: 2.23.0
 
 jobs:
   build:
@@ -51,6 +52,8 @@ jobs:
           build-args: |
             CRUNCHY_POSTGRES_VERSION=${{ matrix.crunchy_postgres_version }}
             PG_MAJOR=${{ matrix.pg_major }}
+            POSTGRES_SOURCE_VERSION=${{ matrix.pg_minor }}
+            TIMESCALEDB_VERSION=${{ env.TIMESCALEDB_VERSION }}
           tags: |
             ${{ env.IMAGE_NAME }}:pg${{ matrix.pg_major }}
             ${{ env.IMAGE_NAME }}:pg${{ matrix.pg_minor }}
